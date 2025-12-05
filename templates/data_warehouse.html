@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据仓库 - 智能瞭望数据分析处理系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- 顶部导航栏 -->
+        <header class="header">
+            <div class="header-left">
+                <h1>智能瞭望数据分析处理系统</h1>
+            </div>
+            <div class="header-right">
+                <span>欢迎，{{ session['username'] }}</span>
+                <a href="{{ url_for('logout') }}" class="btn btn-logout">退出登录</a>
+            </div>
+        </header>
+
+        <!-- 主体内容 -->
+        <main class="main">
+            <!-- 左侧导航菜单 -->
+            <nav class="sidebar">
+                <ul>
+                    <li><a href="{{ url_for('dashboard') }}">首页</a></li>
+                    <li><a href="{{ url_for('data_warehouse') }}" class="active">数据仓库</a></li>
+                    <li><a href="#">报告管理</a></li>
+                    <li><a href="#">系统设置</a></li>
+                </ul>
+            </nav>
+
+            <!-- 右侧内容区域 -->
+            <section class="content">
+                <div class="content-header">
+                    <h2>数据仓库</h2>
+                    <div class="content-description">查看和管理已保存的数据源</div>
+                </div>
+
+                <!-- 筛选区域 -->
+                <div class="filter-section">
+                    <div class="filter-group">
+                        <label for="date-filter">按日期筛选：</label>
+                        <input type="date" id="date-filter" name="date-filter">
+                    </div>
+                    <div class="filter-group">
+                        <label for="keyword-filter">按关键字搜索：</label>
+                        <input type="text" id="keyword-filter" name="keyword-filter" placeholder="输入关键字">
+                    </div>
+                    <div class="filter-group">
+                        <button id="filter-btn" class="btn btn-primary">筛选</button>
+                        <button id="reset-btn" class="btn btn-secondary">重置</button>
+                    </div>
+                </div>
+
+                <!-- 数据列表 -->
+                <div class="results-container">
+                    <div class="results-header">
+                        <h3>数据源列表</h3>
+                        <div id="total-count" class="total-count">共 0 条记录</div>
+                    </div>
+                    <div id="datasources-list" class="results-list">
+                        <div style="text-align: center; padding: 20px;">加载中...</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        // 重置筛选条件
+        document.getElementById('reset-btn')?.addEventListener('click', function() {
+            document.getElementById('date-filter').value = '';
+            document.getElementById('keyword-filter').value = '';
+        });
+    </script>
+</body>
+</html>

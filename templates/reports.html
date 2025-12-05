@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>报告管理 - 智能瞭望数据分析处理系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- 顶部导航栏 -->
+        <header class="header">
+            <div class="header-left">
+                <h1>智能瞭望数据分析处理系统</h1>
+            </div>
+            <div class="header-right">
+                <span>欢迎，{{ session['username'] }}</span>
+                <a href="{{ url_for('logout') }}" class="btn btn-logout">退出登录</a>
+            </div>
+        </header>
+
+        <!-- 主体内容 -->
+        <main class="main">
+            <!-- 左侧导航菜单 -->
+            <nav class="sidebar">
+                <ul>
+                    <li><a href="{{ url_for('dashboard') }}">首页</a></li>
+                    <li><a href="{{ url_for('data_warehouse') }}">数据仓库</a></li>
+                    <li><a href="{{ url_for('reports') }}" class="active">报告管理</a></li>
+                    <li><a href="#">系统设置</a></li>
+                </ul>
+            </nav>
+
+            <!-- 右侧内容区域 -->
+            <section class="content">
+                <div class="content-header">
+                    <h2>报告管理</h2>
+                    <div class="content-description">生成、查看和管理分析报告</div>
+                </div>
+
+                <!-- 生成报告区域 -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>生成新报告</h3>
+                    </div>
+                    <div class="card-body">
+                        <form id="report-form">
+                            <div class="form-group">
+                                <label for="report-title">报告标题</label>
+                                <input type="text" id="report-title" name="report-title" placeholder="输入报告标题" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="report-content">报告内容</label>
+                                <textarea id="report-content" name="report-content" rows="10" placeholder="输入报告内容..." required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <button type="submit" class="btn btn-primary">生成PDF报告</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- 报告列表 -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>报告列表</h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="reports-list">
+                            <div style="text-align: center; padding: 20px;">加载中...</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        // 页面加载完成后获取报告列表
+        document.addEventListener('DOMContentLoaded', function() {
+            loadReports();
+        });
+
+        // 加载报告列表
+        function loadReports() {
+            const reportsList = document.getElementById('reports-list');
+            
+            reportsList.innerHTML = '<div style="text-align: center; padding: 20px;">加载中...</div>';
+            
+            fetch('/api/get_reports')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        if (data.reports.length === 0) {
+                            reportsList.innerHTML = '<div style="text-align: center; padding: 20px; color: #999;">暂无报告</div>';
+                        } else {
+                            reportsList.innerHTML = `
+                                <table class="reports-table">
+                                    <thead>
+                                        <tr>
+                                            <th>标题</th>
+                                            <th>创建日期</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${data.reports.map(report => `
+                                            <tr>
+                                                <td>${report.title}</td>
+                                                <td>${report.create_date}</td>
+                                                <td>
+                                                    <a href="/api/download_pdf/${report.id}" class="btn btn-sm btn-primary">下载</a>
+                                                    <button onclick="deleteReport(${report.id})" class="btn btn-sm btn-danger">删除</button>
+                                                </td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            `;
+                        }
+                    } else {
+                        reportsList.innerHTML = `<div style="text-align: center; padding: 20px; color: #e74c3c;">加载失败: ${data.error}</div>`;
+                    }
+                })
+                .catch(error => {
+                    reportsList.innerHTML = `<div style="text-align: center; padding: 20px; color: #e74c3c;">请求失败: ${error.message}</div>`;
+                });
+        }
+
+        // 生成报告表单提交
+        document.getElementById('report-form')?.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const reportTitle = document.getElementById('report-title').value;
+            const reportContent = document.getElementById('report-content').value;
+            const submitBtn = this.querySelector('button[type="submit"]');
+            
+            // 显示加载状态
+            submitBtn.innerHTML = '生成中...';
+            submitBtn.disabled = true;
+            
+            // 发送AJAX请求生成PDF
+            fetch('/api/generate_pdf', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    report_title: reportTitle,
+                    report_data: reportContent
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('PDF报告生成成功');
+                    // 清空表单
+                    this.reset();
+                    // 重新加载报告列表
+                    loadReports();
+                } else {
+                    alert(`生成失败: ${data.error}`);
+                }
+                
+                submitBtn.innerHTML = '生成PDF报告';
+                submitBtn.disabled = false;
+            })
+            .catch(error => {
+                alert(`请求失败: ${error.message}`);
+                submitBtn.innerHTML = '生成PDF报告';
+                submitBtn.disabled = false;
+            });
+        });
+
+        // 删除报告
+        function deleteReport(reportId) {
+            if (confirm('确定要删除这个报告吗？')) {
+                fetch(`/api/delete_report/${reportId}`, {
+                    method: 'DELETE'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('报告删除成功');
+                        loadReports();
+                    } else {
+                        alert(`删除失败: ${data.error}`);
+                    }
+                })
+                .catch(error => {
+                    alert(`请求失败: ${error.message}`);
+                });
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能瞭望数据分析处理系统 - 后台主页</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- 顶部导航栏 -->
+        <header class="header">
+            <div class="header-left">
+                <h1>智能瞭望数据分析处理系统</h1>
+            </div>
+            <div class="header-right">
+                <span>欢迎, {{ session['username'] }}</span>
+                <a href="{{ url_for('logout') }}" class="btn-logout">退出登录</a>
+            </div>
+        </header>
+
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <nav>
+                <ul>
+                    <li class="active"><a href="{{ url_for('dashboard') }}">首页</a></li>
+                    <li><a href="{{ url_for('data_warehouse') }}">数据仓库</a></li>
+                    <li><a href="#">报告管理</a></li>
+                    <li><a href="#">系统设置</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main">
+            <div class="card">
+                <div class="card-header">
+                    <h2>数据采集</h2>
+                </div>
+                <div class="card-body">
+                    <form id="crawl-form">
+                        <div class="form-group">
+                            <label for="keywords">输入关键字或需求</label>
+                            <textarea id="keywords" name="keywords" rows="4" placeholder="请输入您要搜索的关键字或需求..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">开始采集</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- 采集结果区域 -->
+            <div class="card" id="results-container" style="display: none;">
+                <div class="card-header">
+                    <h2>采集结果</h2>
+                    <button id="save-all-btn" class="btn btn-success">批量保存到数据库</button>
+                </div>
+                <div class="card-body">
+                    <div id="results-list">
+                        <!-- 结果将通过JS动态生成 -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
